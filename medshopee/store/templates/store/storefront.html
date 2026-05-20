@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedShopee Premium</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --med-teal: #0284c7;
+            --med-dark: #0f172a;
+            --med-light: #f0f9ff;
+        }
+        body {
+            background-color: #f8fafc;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: "\f471";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            font-size: 25rem;
+            color: rgba(255,255,255,0.04);
+            right: -50px;
+            bottom: -100px;
+        }
+        .search-container {
+            background: white;
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .med-card {
+            border: none;
+            border-radius: 20px;
+            background: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .med-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(15, 23, 42, 0.08) !important;
+        }
+        .btn-reserve {
+            background-color: var(--med-teal);
+            color: white;
+            border: none;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .btn-reserve:hover {
+            background-color: #0369a1;
+            color: white;
+        }
+        .category-pill {
+            background-color: var(--med-light);
+            color: var(--med-teal);
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        .sidebar-item {
+            border: none;
+            border-radius: 12px !important;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .sidebar-item.active {
+            background-color: var(--med-teal) !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+                <i class="fa-solid fa-square-h text-info fs-3"></i> 
+                <span>MedShopee <span class="text-info">Healthcare</span></span>
+            </a>
+            <a href="/admin" class="btn btn-outline-info btn-sm rounded-pill px-3 fw-bold">
+                <i class="fa-solid fa-lock me-1"></i> Admin Console
+            </a>
+        </div>
+    </nav>
+
+    <div class="hero-section text-white py-5 mb-5 shadow-sm">
+        <div class="container py-4">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <span class="badge bg-white text-dark fw-bold mb-3 px-3 py-2 rounded-pill shadow-sm">
+                        <i class="fa-solid fa-shield-virus text-info me-1"></i> 100% Certified Direct Formulations
+                    </span>
+                    <h1 class="display-5 fw-extrabold mb-3 text-white">Digital Pharmacy & Prescription Catalog</h1>
+                    <p class="lead text-white-50 mb-4">Instantly source core clinical drugs, chemical combinations, and over-the-counter medicine assets.</p>
+                    
+                    <form method="GET" action="" class="search-container d-flex align-items-center gap-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-0 text-muted ps-3">
+                                <i class="fa-solid fa-magnifying-glass fs-5"></i>
+                            </span>
+                            <input type="text" name="q" value="{{ query }}" id="liveSearchInput" class="form-control border-0 shadow-none fs-5 text-dark" placeholder="Search by brand name or salt composition...">
+                        </div>
+                        <button type="submit" class="btn btn-info text-white btn-lg px-4 rounded-3 fw-bold">Search</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="row">
+            
+            <div class="col-lg-3 mb-4">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                    <h6 class="text-uppercase tracking-wider font-weight-bold text-muted small mb-3">Filter Formulation</h6>
+                    <div class="list-group">
+                        <a href="?" class="list-group-item list-group-item-action sidebar-item {% if not current_category %}active{% endif %}">
+                            <i class="fa-solid fa-border-all me-2"></i> All Catalogues
+                        </a>
+                        {% for cat in categories %}
+                            <a href="?category={{ cat.id }}" class="list-group-item list-group-item-action sidebar-item {% if current_category == cat.id|stringformat:'i' %}active{% endif %}">
+                                <i class="fa-solid fa-prescription-bottle-medical me-2"></i> {{ cat.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" id="medicineContainerGrid">
+                    {% for med in medicines %}
+                        <div class="col medicine-ui-element">
+                            <div class="card h-100 med-card shadow-sm p-3">
+                                <div class="card-body d-flex flex-column p-2">
+                                    
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="badge category-pill px-2.5 py-1.5">{{ med.category.name }}</span>
+                                        {% if med.requires_prescription %}
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 small rounded-pill">
+                                                <i class="fa-solid fa-file-signature me-1"></i>Rx Required
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <h5 class="fw-bold text-dark mb-1 medicine-item-title">{{ med.name }}</h5>
+                                    <span class="text-muted small font-monospace d-block mb-3">
+                                        <i class="fa-solid fa-vial text-info me-1"></i>{{ med.generic_name }}
+                                    </span>
+                                    <p class="text-secondary small line-clamp mb-4" style="font-size: 0.85rem; line-height: 1.5;">
+                                        {{ med.description }}
+                                    </p>
+
+                                    <div class="mt-auto pt-3 border-top border-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <div>
+                                                <span class="text-muted d-block" style="font-size: 0.65rem; text-uppercase: uppercase;">Price</span>
+                                                <span class="fs-3 fw-black text-dark font-weight-bold">${{ med.price }}</span>
+                                            </div>
+                                            <div class="text-end">
+                                                {% if med.stock_quantity > 0 %}
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-3 px-2 py-1">
+                                                        Stock: {{ med.stock_quantity }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-3 px-2 py-1">Unavailable</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        {% if med.is_near_expiry %}
+                                            <div class="alert alert-warning py-1.5 px-3 rounded-3 border-0 small d-flex align-items-center gap-2 mb-3" style="font-size: 0.75rem;">
+                                                <i class="fa-solid fa-clock text-warning"></i>
+                                                <span>Expiring Soon: <b>{{ med.expiry_date }}</b></span>
+                                            </div>
+                                        {% endif %}
+
+                                        <button class="btn btn-reserve w-100 py-2.5 d-flex align-items-center justify-content-center gap-2" {% if med.stock_quantity == 0 %}disabled{% endif %}>
+                                            <i class="fa-solid fa-basket-shopping"></i> Add to Basket
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center py-5">
+                            <div class="bg-white rounded-4 p-5 shadow-sm w-100">
+                                <i class="fa-solid fa-mortar-pestle text-muted fs-1 mb-3"></i>
+                                <p class="text-secondary mb-0">No pharmaceutical drugs match your query selection.</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('liveSearchInput').addEventListener('input', function(event) {
+            let searchKeyword = event.target.value.toLowerCase();
+            let productCards = document.querySelectorAll('.medicine-ui-element');
+            
+            productCards.forEach(card => {
+                let textContent = card.innerText.toLowerCase();
+                if (textContent.includes(searchKeyword)) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
